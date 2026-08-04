@@ -11,17 +11,21 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text HighScoreText;
     public GameObject GameOverText;
     
     private bool m_Started = false;
-    private int m_Points;
+    public int m_Points;
     
     private bool m_GameOver = false;
 
-    
-    // Start is called before the first frame update
     void Start()
     {
+        ScoreText.text = $"Score : {m_Points}";
+        
+        // Muestra el récord y el nombre de quien lo ostenta al iniciar
+        UpdateHighScoreText();
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -66,11 +70,39 @@ public class MainManager : MonoBehaviour
     {
         m_Points += point;
         ScoreText.text = $"Score : {m_Points}";
+
+        if (MainMenu.Instance != null)
+        {
+            // Intentamos actualizar mandando los puntos Y el nombre actual
+            MainMenu.Instance.TryUpdateHighScore(m_Points, MainMenu.Instance.playerName);
+        }
+
+        UpdateHighScoreText();
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+
+        if (MainMenu.Instance != null)
+        {
+            MainMenu.Instance.TryUpdateHighScore(m_Points, MainMenu.Instance.playerName);
+            MainMenu.Instance.SaveData();
+        }
+    }
+
+    private void UpdateHighScoreText()
+    {
+        string recordHolderName = "Jugador";
+        int bestScore = 0;
+
+        if (MainMenu.Instance != null)
+        {
+            recordHolderName = MainMenu.Instance.highScorePlayerName;
+            bestScore = MainMenu.Instance.highScore;
+        }
+
+        HighScoreText.text = $"Best Score : {recordHolderName} : {bestScore}";
     }
 }
